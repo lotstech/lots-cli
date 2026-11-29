@@ -1,0 +1,14 @@
+{
+  "name": "@lotstech/cli",
+  "version": "0.1.0",
+  "description": "Every LotsTech app from the command line: invoices, CRM, social, blog, links, mail, notes and more. Built for people and AI agents.",
+  "repository": { "type": "git", "url": "https://github.com/sivaguruayyadurai/lots-cli" },
+  "homepage": "https://www.lotstech.com/mcp",
+  "license": "MIT",
+  "type": "module",
+  "bin": { "lots": "bin/lots.mjs" },
+  "files": ["bin", "README.md", "LICENSE"],
+  "engines": { "node": ">=18" },
+  "scripts": { "test": "node --test test/cli.test.mjs", "check": "node --check bin/lots.mjs" },
+  "keywords": ["lotstech", "mcp", "cli", "ai-agent", "invoicing", "crm"]
+}
