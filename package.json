@@ -4,7 +4,7 @@
   "description": "Every LotsTech app from the command line: invoices, CRM, social, blog, links, mail, notes and more. Built for people and AI agents.",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/sivaguruayyadurai/lots-cli.git"
+    "url": "git+https://github.com/lotstech/lots-cli.git"
   },
   "homepage": "https://www.lotstech.com/mcp",
   "license": "MIT",
