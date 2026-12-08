@@ -16,7 +16,7 @@ import { homedir, platform } from 'node:os'
 import { join } from 'node:path'
 import { spawn } from 'node:child_process'
 
-const VERSION = '0.1.0'
+const VERSION = '0.1.1'
 export const APPS = {
   invoice: { key: 'lotsinvoice', name: 'LotsInvoice', domain: 'api.lotsinvoice.com' },
   crm: { key: 'lotscrm', name: 'LotsCRM', domain: 'api.lotscrm.com' },
