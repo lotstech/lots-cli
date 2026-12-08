@@ -27,7 +27,8 @@ export const APPS = {
   notes: { key: 'lotsnotes', name: 'LotsNotes', domain: 'api.lotsnotes.com' },
   team: { key: 'lotsteam', name: 'LotsTeam', domain: 'api.lots.team' },
   business: { key: 'lotsbusiness', name: 'LotsBusiness', domain: 'api.lots.business' },
-  store: { key: 'lotscommerce', name: 'LotsStore', domain: 'api.lotsstore.app' },
+  // Gateway key lotsstore since the rename; 0.1.0 saved sign-ins under lotscommerce and read LOTS_COMMERCE_KEY.
+  store: { key: 'lotsstore', legacyKey: 'lotscommerce', name: 'LotsStore', domain: 'api.lotsstore.app' },
   directory: { key: 'lotsdirectory', name: 'LotsDirectory', domain: 'api.lots.directory' },
 }
 
@@ -48,7 +49,16 @@ function fail(message, code = EXIT.ERROR, extra = {}) {
 }
 
 function readCredentials() {
-  try { return JSON.parse(readFileSync(CREDENTIALS, 'utf8')) } catch { return {} }
+  let all
+  try { all = JSON.parse(readFileSync(CREDENTIALS, 'utf8')) } catch { return {} }
+  // A sign-in saved under an app's old key counts as the new one (rewritten on the next save).
+  for (const app of Object.values(APPS)) {
+    if (app.legacyKey && all[app.legacyKey]) {
+      all[app.key] ??= all[app.legacyKey]
+      delete all[app.legacyKey]
+    }
+  }
+  return all
 }
 function writeCredentials(all) {
   mkdirSync(CONFIG_DIR, { recursive: true, mode: 0o700 })
@@ -171,7 +181,8 @@ async function login(app, flags) {
 }
 
 async function bearer(app) {
-  const envKey = process.env[`LOTS_${app.key.replace(/^lots/, '').toUpperCase()}_KEY`] || process.env.LOTS_API_KEY
+  const envName = (key) => `LOTS_${key.replace(/^lots/, '').toUpperCase()}_KEY`
+  const envKey = process.env[envName(app.key)] || (app.legacyKey && process.env[envName(app.legacyKey)]) || process.env.LOTS_API_KEY
   if (envKey) return envKey
   const all = readCredentials()
   const c = all[app.key]

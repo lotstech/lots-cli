@@ -36,3 +36,13 @@ test('usage errors and not-signed-in have their own exit codes', () => {
   assert.equal(run(['apps']).status, 0)
   assert.match(run(['init', 'invoice']).stdout, /claude mcp add --transport http lotsinvoice https:\/\/api.lotsinvoice.com\/mcp/)
 })
+
+test('LotsStore uses the gateway key lotsstore and still reads a 0.1.0 sign-in saved as lotscommerce', async () => {
+  assert.equal(APPS.store.key, 'lotsstore')
+  assert.match(run(['init', 'store']).stdout, /claude mcp add --transport http lotsstore https:\/\/api.lotsstore.app\/mcp/)
+  const { writeFileSync } = await import('node:fs')
+  const dir = mkdtempSync(join(tmpdir(), 'lots-'))
+  writeFileSync(join(dir, 'credentials.json'), JSON.stringify({ lotscommerce: { type: 'key', key: 'k', saved_at: 'then' } }))
+  const r = spawnSync(process.execPath, [bin, 'whoami'], { encoding: 'utf8', env: { ...process.env, LOTS_CONFIG_DIR: dir, LOTS_API_KEY: '' } })
+  assert.match(r.stdout, /LotsStore/)
+})
